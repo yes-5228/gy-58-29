@@ -49,6 +49,8 @@ def settle_booking(booking_id: int) -> Booking:
         raise HTTPException(status_code=404, detail="预约不存在")
     if booking.status == "paid":
         return booking
+    if booking.status in ("refunding", "canceled"):
+        raise HTTPException(status_code=409, detail="订单状态不允许结算")
     paid = booking.model_copy(update={"status": "paid"})
     store.bookings[booking_id] = paid
     return paid
@@ -58,9 +60,42 @@ def cancel_booking(booking_id: int) -> Booking:
     booking = store.bookings.get(booking_id)
     if not booking:
         raise HTTPException(status_code=404, detail="预约不存在")
+    if booking.status == "canceled":
+        return booking
+    if booking.status == "refunding":
+        raise HTTPException(status_code=409, detail="退款处理中，请勿重复操作")
+
+    if booking.status == "paid":
+        updated = booking.model_copy(update={"status": "refunding"})
+        store.bookings[booking_id] = updated
+        return updated
+
     canceled = booking.model_copy(update={"status": "canceled"})
     store.bookings[booking_id] = canceled
     slot = store.time_slots.get(booking.slot_id)
     if slot:
         store.time_slots[slot.id] = slot.model_copy(update={"status": "available"})
     return canceled
+
+
+def refund_booking(booking_id: int) -> Booking:
+    booking = store.bookings.get(booking_id)
+    if not booking:
+        raise HTTPException(status_code=404, detail="预约不存在")
+    if booking.status == "canceled":
+        return booking
+    if booking.status != "refunding":
+        raise HTTPException(status_code=409, detail="订单状态不允许退款操作")
+
+    refunded = booking.model_copy(
+        update={
+            "status": "canceled",
+            "refund_amount": booking.payable_amount,
+            "refunded_at": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    store.bookings[booking_id] = refunded
+    slot = store.time_slots.get(booking.slot_id)
+    if slot:
+        store.time_slots[slot.id] = slot.model_copy(update={"status": "available"})
+    return refunded

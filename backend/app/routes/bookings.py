@@ -25,3 +25,8 @@ def settle_booking(booking_id: int) -> Booking:
 @router.post("/bookings/{booking_id}/cancel", response_model=Booking)
 def cancel_booking(booking_id: int) -> Booking:
     return booking_service.cancel_booking(booking_id)
+
+
+@router.post("/bookings/{booking_id}/refund", response_model=Booking)
+def refund_booking(booking_id: int) -> Booking:
+    return booking_service.refund_booking(booking_id)

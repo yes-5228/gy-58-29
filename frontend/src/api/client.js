@@ -40,4 +40,8 @@ export const api = {
     request(`/bookings/${bookingId}/cancel`, {
       method: 'POST',
     }),
+  refundBooking: (bookingId) =>
+    request(`/bookings/${bookingId}/refund`, {
+      method: 'POST',
+    }),
 }

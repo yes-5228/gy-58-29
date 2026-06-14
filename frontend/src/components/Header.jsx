@@ -23,6 +23,12 @@ export function Header({ stats }) {
           <span>已支付</span>
           <strong>{stats.paid}</strong>
         </div>
+        {stats.refunding > 0 && (
+          <div>
+            <span>退款中</span>
+            <strong>{stats.refunding}</strong>
+          </div>
+        )}
       </div>
       <CalendarCheck className="header-mark" size={42} />
     </header>

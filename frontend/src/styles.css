@@ -77,9 +77,9 @@ h2 {
 
 .stat-strip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(92px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
   gap: 12px;
-  width: min(420px, 100%);
+  width: min(560px, 100%);
 }
 
 .stat-strip div {
@@ -345,6 +345,18 @@ select {
 .status-pill.canceled {
   color: #6b6f72;
   background: #eceff0;
+}
+
+.status-pill.refunding {
+  color: #8a4d00;
+  background: #ffe6c2;
+}
+
+.refund-amount {
+  display: block;
+  color: #c2410c;
+  font-size: 12px;
+  margin-top: 2px;
 }
 
 .row-actions {

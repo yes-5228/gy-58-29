@@ -53,6 +53,7 @@ export function Dashboard() {
       available: slots.filter((slot) => slot.status === 'available').length,
       pending: bookings.filter((booking) => booking.status === 'pending').length,
       paid: bookings.filter((booking) => booking.status === 'paid').length,
+      refunding: bookings.filter((booking) => booking.status === 'refunding').length,
     }),
     [slots, bookings],
   )
@@ -98,6 +99,11 @@ export function Dashboard() {
     await refresh()
   }
 
+  async function handleRefund(bookingId) {
+    await api.refundBooking(bookingId)
+    await refresh()
+  }
+
   return (
     <main className="app-shell">
       <Header stats={stats} />
@@ -126,6 +132,7 @@ export function Dashboard() {
             courtsById={courtsById}
             onSettle={handleSettle}
             onCancel={handleCancel}
+            onRefund={handleRefund}
           />
         </div>
       </div>

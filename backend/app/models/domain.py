@@ -37,3 +37,5 @@ class Booking(BaseModel):
     payable_amount: float
     status: str = "pending"
     created_at: str
+    refund_amount: float | None = None
+    refunded_at: str | None = None
